@@ -1,0 +1,147 @@
+﻿using Asp.Versioning;
+using Demo.Restuarants.API.Constants;
+using Demo.Restuarants.API.Extensions;
+using Demo.Restuarants.API.Models;
+using Demo.Restuarants.Core.Interfaces;
+using Demo.Restuarants.Shared.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Demo.Restuarants.API.Controllers;
+
+[ApiVersion(ApiVersions.Latest)]
+[Route("api/[controller]")]
+public class RestuarantsController
+(
+    ILogger<RestuarantsController> logger,
+    IRestuarantOrchestration orchestration
+) : ApiControllerBase<RestuarantsController>(logger)
+{
+    private readonly IRestuarantOrchestration _orchestration = orchestration;
+
+    /// <summary>
+    /// List restuarants
+    /// </summary>
+    /// <param name="queryParameters">Optional - Query parameters to filter restuarants</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Paginated list of restuarants matching <paramref name="queryParameters"/></returns>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IResult> ListRestuarantsAsync([FromQuery] FilterQueryParameters queryParameters, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Find restuarants request received");
+        PaginationResponse<RestuarantBO> restuarants = await _orchestration.ListRestuarantsAsync(queryParameters.ToFilterQueryParametersBO(), cancellationToken);
+
+        return TypedResults.Ok(restuarants);
+    }
+
+    /// <summary>
+    /// Get a Restuarant using the provided id
+    /// </summary>
+    /// <param name="id">Unique Identifier for a restuarant</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Restuarant if not <see langword="null"/></returns>
+    [HttpGet("{id}", Name = RouteConstants.GetRestuarant)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IResult> GetRestuarantAsync([FromRoute] string id, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Get restuarant request received");
+        RestuarantBO? restuarant = await _orchestration.GetRestuarantAsync(id, cancellationToken);
+
+        if (restuarant is null || string.IsNullOrWhiteSpace(restuarant.Id))
+        {
+            return TypedResults.NotFound();
+        }
+
+        return TypedResults.Ok(restuarant);
+    }
+
+    /// <summary>
+    /// Creates a new restuarant
+    /// </summary>
+    /// <param name="request">Restuarant object to insert</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Restuarant object updated with the new id</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IResult> CreateRestuarantAsync([FromBody] CreateRestuarantRequest request, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Add restuarant request received");
+        RestuarantBO restuarant = await _orchestration.CreateRestuarantAsync(request.ToCreateRestuarantRequestBO(), cancellationToken);
+
+        return TypedResults.CreatedAtRoute(restuarant, RouteConstants.GetRestuarant, new { id = restuarant.Id });
+    }
+
+    /// <summary>
+    /// Creates many new restuarants
+    /// </summary>
+    /// <param name="requests">Collection of create restuarant requests</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Create results for the transaction</returns>
+    [HttpPost("bulk")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IResult> CreateManyRestuarantsAsync([FromBody] CreateRestuarantRequest[] requests, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Add restuarant request received");
+        CreateRestuarantRequestBO[] requestBOs = [.. requests.Select(_ => _.ToCreateRestuarantRequestBO())];
+        var results = await _orchestration.CreateManyRestuarantsAsync(requestBOs, cancellationToken);
+
+        return TypedResults.Ok(results);
+    }
+
+    /// <summary>
+    /// Update an existing restuarant
+    /// </summary>
+    /// <param name="id">Id of the Restuarant to update</param>
+    /// <param name="request">Restuarant object to update</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Success result</returns>
+    [HttpPatch("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IResult> UpdateRestuarantAsync([FromRoute] string id, [FromBody] UpdateRestuarantRequest request, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Update restuarant request received");
+        TransactionResult results = await _orchestration.UpdateRestuarantAsync(id, request.ToUpdateRestuarantRequestBO(), cancellationToken);
+
+        return TypedResults.Ok(results);
+    }
+
+    /// <summary>
+    /// Update the location of an existing restuarant
+    /// </summary>
+    /// <param name="id">Id of the Restuarant to update</param>
+    /// <param name="request">Restuarant location object to update</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Success result</returns>
+    [HttpPatch("{id}/location")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IResult> UpdateRestuarantLocationAsync([FromRoute] string id, [FromBody] UpdateLocationRequest request, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Update restuarant location request received");
+        TransactionResult results = await _orchestration.UpdateRestuarantLocationAsync(id, request.ToUpdateLocationRequestBO(), cancellationToken);
+
+        return TypedResults.Ok(results);
+    }
+
+    /// <summary>
+    /// Remove a restuarant
+    /// </summary>
+    /// <param name="id">Id of the Restuarant to update</param>
+    /// <param name="cancellationToken">Token for handling cancellation requests</param>
+    /// <returns>Success result</returns>
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IResult> RemoveRestuarantAsync([FromRoute] string id, CancellationToken cancellationToken = default)
+    {
+        Logger.LogInformation("Remove restuarant request received");
+        bool success = await _orchestration.RemoveRestuarantAsync(id, cancellationToken);
+
+        return TypedResults.Ok(success);
+    }
+}

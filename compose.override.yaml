@@ -1,0 +1,17 @@
+services:
+  postgresql:
+    shm_size: 128mb
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_USER_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DEFAULT_DB}
+
+  # restuarantapi:
+  #   ports:
+  #     - 5017:80
+  #   environment:
+  #     - ASPNETCORE_URLS=http://+:80
+  #     - ASPNETCORE_ENVIRONMENT=Docker
+  #   volumes:
+  #     - ${USER_SECRETS_PATH}

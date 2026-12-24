@@ -1,0 +1,21 @@
+networks:
+  backend:
+
+services:
+  postgresql:
+    image: postgres
+    container_name: postgre-sql-db
+    restart: unless-stopped
+    networks:
+      - backend
+  
+  # restuarantapi:
+  #   image: ${DOCKER_REGISTRY-}restuarantdemoapi
+  #   container_name: restuarant-api
+  #   networks:
+  #     - backend
+  #   build:
+  #     context: . # context at the root is the path containing the compose file
+  #     dockerfile: Demo.Restuarants.API/Dockerfile
+  #   depends_on:
+  #     - postgresql

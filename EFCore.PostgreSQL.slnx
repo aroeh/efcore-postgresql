@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Demo.Restuarants.API.Models/Demo.Restuarants.API.Models.csproj" />
+  <Project Path="Demo.Restuarants.API/Demo.Restuarants.API.csproj" />
+  <Project Path="Demo.Restuarants.Core/Demo.Restuarants.Core.csproj" />
+  <Project Path="Demo.Restuarants.DbUp.Migration/Demo.Restuarants.DbUp.Migration.csproj" Id="85e64583-f6e0-4f24-a73e-9b7889b5fe4d" />
+  <Project Path="Demo.Restuarants.Infrastructure.PostgreSQL/Demo.Restuarants.Infrastructure.PostgreSQL.csproj" Id="9fad403e-91e9-48b9-b268-bc872564eef3" />
+  <Project Path="Demo.Restuarants.Shared/Demo.Restuarants.Shared.csproj" />
+</Solution>
